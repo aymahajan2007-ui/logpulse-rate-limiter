@@ -1,20 +1,36 @@
-# LogPulse — Real-Time API Rate Limiter & Traffic Analytics Engine
+# LogPulse — API Rate Limiter & Traffic Analytics Engine
 
-A lightweight, high-performance API gateway and real-time traffic monitoring engine built with **Python (FastAPI)** and **SQLite**, implementing a **Sliding Window Rate Limiting** algorithm to protect backend endpoints from traffic spikes and automated bot attacks.
+> **Built to answer a simple backend question:** *How do you protect an API from sudden bot spikes without slowing down legitimate users?*
 
-## Key Features
-- **Sliding Window Rate Limiter:** Dynamically tracks request timestamps per client IP and enforces configurable rate limits (`429 Too Many Requests`).
-- **Non-Blocking Asynchronous Logging:** Uses FastAPI `BackgroundTasks` to log traffic metrics without adding latency to API responses.
-- **Real-Time Monitoring Dashboard:** Auto-refreshing web UI displaying total traffic, allowed vs. blocked requests, and recent request logs.
-- **Automated Load Testing:** Includes a multi-request stress-testing script (`stress_test.py`) to simulate rapid API requests and verify throttling accuracy.
+LogPulse is a lightweight API gateway and traffic monitoring engine built with **Python (FastAPI)** and **SQLite**. It intercepts incoming requests, enforces a **Sliding Window Rate Limit**, logs traffic asynchronously in the background, and visualizes live metrics on an auto-refreshing dashboard.
 
-## Tech Stack
-- **Backend:** Python 3, FastAPI, Uvicorn (ASGI)
-- **Database:** SQLite (SQL)
-- **Frontend:** HTML5, CSS3, Vanilla JavaScript (Fetch API)
+---
 
-## How to Run Locally
-1. Clone the repository and navigate to the project folder:
-   ```bash
-   git clone [https://github.com/aymahajan2007-ui/logpulse-rate-limiter.git](https://github.com/aymahajan2007-ui/logpulse-rate-limiter.git)
-   cd logpulse-rate-limiter
+## Live Dashboard Preview
+
+
+![Uploading Screenshot 2026-12-14 at 9.08.05 PM.png…]()
+
+---
+
+## System Architecture
+
+```text
+  Client / Bot Traffic
+           │
+           ▼
+ ┌───────────────────┐      Blocked (Limit Exceeded)
+ │  FastAPI Gateway  │ ──────────────────────────────► 429 Too Many Requests
+ │  (Sliding Window) │                                       │
+ └─────────┬─────────┘                                       │ (Async Background Task)
+           │ Allowed                                         ▼
+           ▼                                        ┌─────────────────┐
+    200 OK Response ──────────────────────────────► │ SQLite Database │
+                     (Async Background Task)        │ (logpulse.db)   │
+                                                    └────────┬────────┘
+                                                             │
+                                                             ▼
+                                                    ┌─────────────────┐
+                                                    │ Live Dashboard  │
+                                                    │ (Polls every 2s)│
+                                                    └─────────────────┘
